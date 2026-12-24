@@ -4,7 +4,7 @@
 
 ## Окружение
 
-Проект живёт на [uv](https://docs.astral.sh/uv/): он сам ставит нужный Python (3.10–3.13, в `.python-version` закреплён 3.12) и зависимости из `uv.lock`. `requirements.txt` — только для тех, кто ставит через pip.
+Проект живёт на [uv](https://docs.astral.sh/uv/): он сам ставит нужный Python (3.11–3.13, в `.python-version` закреплён 3.12) и зависимости из `uv.lock`. `requirements.txt` — только для тех, кто ставит через pip.
 
 ```bash
 uv sync                    # окружение с зависимостями для разработки (pytest, ruff, httpx)
@@ -85,4 +85,4 @@ docs/
 2. Если менялся интерфейс — приложите скриншот (подойдёт демо-режим) в тёмной и светлой теме.
 3. Опишите, что меняется для пользователя, простыми словами.
 
-CI (`.github/workflows/ci.yml`) запускает линтер и тесты на Windows, Linux и macOS с Python 3.10 и 3.13.
+CI (`.github/workflows/ci.yml`) запускает линтер и тесты на Windows, Linux и macOS с Python 3.11 и 3.13.

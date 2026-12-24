@@ -3,7 +3,7 @@ name = "icloud-backup"
 version = "1.0.0"
 description = "Бесплатная программа, которая скачивает всю медиатеку iCloud Фото на компьютер и, по желанию, в Яндекс Диск"
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.11,<3.14"
 license = { text = "MIT" }
 dependencies = [
     "fastapi>=0.115.0",
@@ -13,9 +13,9 @@ dependencies = [
     "yadisk[sync_defaults]>=3.4.0",
     "pillow>=10.4.0",
     "pillow-heif>=0.18.0",
-    # icloudpd 1.32.3, чистый Python-wheel. Платформенные wheel на PyPI — бинарники
+    # icloudpd 1.36.2, чистый Python-wheel. Платформенные wheel на PyPI — бинарники
     # PyInstaller, их нельзя импортировать, поэтому ссылка на конкретный файл
-    "icloudpd @ https://files.pythonhosted.org/packages/b9/73/20544e68569fce262d596ebe42730aac235b8e69a36edefebdf8cfa85508/icloudpd-1.32.3-py3-none-any.whl",
+    "icloudpd @ https://files.pythonhosted.org/packages/4e/9b/6891ec76523a5fa155de80fdb09921c68475f579301b28c72eda4b3a775b/icloudpd-1.36.2-py3-none-any.whl",
 ]
 
 [dependency-groups]
@@ -35,11 +35,13 @@ filterwarnings = [
     "error::DeprecationWarning:utils",
     "error::DeprecationWarning:webapp",
     "error::EncodingWarning",
+    # Сама стандартная библиотека пишет файл cookies без encoding= (http/cookiejar.py)
+    "ignore::EncodingWarning:http.cookiejar",
 ]
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 extend-exclude = ["_reference", "_demo_cloud"]
 
 [tool.ruff.lint]
