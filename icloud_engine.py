@@ -257,7 +257,10 @@ class ICloudPdEngine:
         если Apple его принял, cookies обновились и можно качать дальше; если нет —
         нужен новый вход, и скачивание продолжится после него с того же места.
         """
-        from pyicloud_ipd.exceptions import PyiCloudAPIResponseException
+        from pyicloud_ipd.exceptions import (
+            PyiCloudAPIResponseException,
+            PyiCloudFailedLoginException,
+        )
 
         with self._lock:
             if self._icloud is None:
@@ -265,7 +268,9 @@ class ICloudPdEngine:
             try:
                 self._icloud.data = self._icloud._validate_token()
                 self._icloud.authenticate()  # обновляет адреса сервисов по свежим данным
-            except PyiCloudAPIResponseException:
+            except (PyiCloudAPIResponseException, PyiCloudFailedLoginException):
+                # С версии 1.36 icloudpd без пароля бросает FailedLogin, а не молчит: пароль
+                # здесь ни при чём, это та же истёкшая сессия
                 self._state = "none"
                 raise EngineError("expired", "Сессия Apple истекла. Войдите заново — скачивание "
                                              "продолжится с того же места.") from None
@@ -283,7 +288,12 @@ class ICloudPdEngine:
         if self._icloud is None or self._state != "ok":
             raise EngineError("expired", "Нужно войти в Apple ID.")
         try:
-            return self._icloud.photos
+            photos = self._icloud.photos
+            # С версии 1.36 icloudpd откладывает проверку «Apple закончил индексацию» до
+            # явного вызова. Без неё список был бы неполным, а программа показала бы 100%.
+            # Ответ запоминается, повторные вызовы в сеть не ходят
+            photos.ensure_indexing_checked()
+            return photos
         except Exception as e:  # noqa: BLE001
             raise self._translate(e) from None
 
@@ -396,6 +406,11 @@ class ICloudPdEngine:
             return EngineError("apple", "Apple временно отказывает в обслуживании (ответ 503). Обычно это "
                                         "проходит за несколько минут — программа подождёт и повторит.", text)
         if isinstance(exc, PyiCloudFailedLoginException):
+            # До проверки пароля дело не дошло: Apple отверг сам запрос входа
+            refused = str(getattr(exc.__cause__, "code", "") or "")
+            if "initiate srp" in text and refused not in ("401", "403"):
+                return EngineError("apple", f"Apple не начал вход (ответ {refused or 'без кода'}). Пароль здесь ни "
+                                            "при чём. Подождите несколько минут и попробуйте снова.", text)
             return EngineError("auth", "Apple не принял Apple ID или пароль. Проверьте их и попробуйте снова. "
                                        "Если включён вход по ключу безопасности (FIDO), программа работать не сможет.",
                                text)

@@ -301,7 +301,7 @@ PHOTO_FORMAT=originals         # originals | jpg | both — то же, что «
 LAYOUT_BY_MONTH=1              # 1 — папки по годам и месяцам, 0 — всё в одну папку
 ```
 
-Если вы ставите зависимости через pip, а не uv (Python 3.10–3.13):
+Если вы ставите зависимости через pip, а не uv (Python 3.11–3.13):
 
 ```bash
 pip install -r requirements.txt
